@@ -1,17 +1,32 @@
 import BoardCard from "@/components/boards/BoardCard";
 import BoardCardSkeleton from "@/components/boards/BoardCardSkeleton";
-import { getBoardsByCurrentUser } from "@/services/board.service";
+import {
+  getBoardsByCurrentUser,
+  getInvitedBoardsByUserId,
+} from "@/services/board.service";
 import React, { Suspense } from "react";
 
 const YourBoards = async () => {
   const { data, error } = await getBoardsByCurrentUser();
 
   if (error) console.error(error);
-
   return (
     <div className="flex flex-wrap gap-4 mt-2">
       {data?.map((board) => (
         <BoardCard key={board.id} board={board} />
+      ))}
+    </div>
+  );
+};
+
+const InvitedBoards = async () => {
+  const { data, error } = await getInvitedBoardsByUserId();
+
+  if (error) console.error(error);
+  return (
+    <div className="flex flex-wrap gap-4 mt-2">
+      {data?.map((board) => (
+        <BoardCard key={board.id} board={board.boards!} />
       ))}
     </div>
   );
@@ -46,9 +61,9 @@ const Boards = () => {
             This is the invited boards page. You can see the boards you have
             been invited to here.
           </p>
-          {/* <div className="flex flex-wrap gap-4 mt-2">
-          <BoardCard />
-        </div> */}
+          <Suspense fallback={<BoardCardSkeletonContent />}>
+            <InvitedBoards />
+          </Suspense>
         </div>
       </div>
     </div>

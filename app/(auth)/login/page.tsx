@@ -1,11 +1,11 @@
 "use client";
-import { Button } from "@/components/tailgrids/core/button";
-import { FieldError, FieldSeparator } from "@/components/tailgrids/core/field";
-import { Input } from "@/components/tailgrids/core/input";
-import { Label } from "@/components/tailgrids/core/label";
-import { SocialButton } from "@/components/tailgrids/core/social-button";
-import { TextField } from "@/components/tailgrids/core/text-field";
-import { Toast } from "@/components/tailgrids/core/toast";
+import { Button } from "@/components/tailgrids/button";
+import { FieldError, FieldSeparator } from "@/components/tailgrids/field";
+import { Input } from "@/components/tailgrids/input";
+import { Label } from "@/components/tailgrids/label";
+import { SocialButton } from "@/components/tailgrids/social-button";
+import { TextField } from "@/components/tailgrids/text-field";
+import { Toast } from "@/components/tailgrids/toast";
 import { login } from "@/services/auth.service";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -74,7 +74,7 @@ const Login = () => {
       <div className="mt-8">
         <SocialButton
           onPress={handleGoogle}
-          disabled={loading}
+          isDisabled={loading}
           className="w-full"
         >
           <FaGoogle />

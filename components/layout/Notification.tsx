@@ -3,14 +3,9 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerTitle,
-  DrawerClose,
-  DrawerDescription,
 } from "@components/tailgrids/core/drawer";
 import React from "react";
-import { AiOutlineStar } from "react-icons/ai";
-import { GoSidebarExpand } from "react-icons/go";
 import { IoMdNotificationsOutline } from "react-icons/io";
-import BoardCard from "../boards/RecentBoardCard";
 import { DrawerHeader, DrawerBody } from "../tailgrids/core/drawer";
 
 const Notification = () => {

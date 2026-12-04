@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/tailgrids/core/input";
 import { Backdrop, OverlayWrapper } from "@/components/tailgrids/core/overlay";
 import { TextField } from "@/components/tailgrids/core/text-field";
-import { IoAddOutline } from "react-icons/io5";
+import { IoAddOutline, IoCloseOutline } from "react-icons/io5";
 import { createBoard } from "@/services/board.service";
 const CreateBoard = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -29,7 +29,14 @@ const CreateBoard = () => {
         Create Board
       </Button>
 
-      <Backdrop isDismissable={false} isKeyboardDismissDisabled isOpen={isOpen}>
+      <Backdrop
+        onOpenChange={(isOpen) => {
+          setIsOpen(isOpen);
+        }}
+        isDismissable={false}
+        isKeyboardDismissDisabled
+        isOpen={isOpen}
+      >
         <Dialog>
           <form action={onCreateHandler}>
             <DialogHeader>

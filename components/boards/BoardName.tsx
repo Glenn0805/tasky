@@ -1,17 +1,15 @@
 "use client";
-import { Board } from "@/types/board.type";
+import { BoardType } from "@/types/board.type";
 import React, { useEffect, useState } from "react";
 import { Input } from "@components/tailgrids/core/input";
 import { TextField } from "@/components/tailgrids/core/text-field";
 import { updateBoard } from "@/services/board.service";
+import { useBoardStore } from "@/store/board.store";
 
-interface Props {
-  board: Board;
-}
-
-const BoardName = ({ board }: Props) => {
+const BoardName = () => {
   const [isEdit, setIsEdit] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const board = useBoardStore.use.board();
   const [savedName, setSavedName] = useState(board.board_name ?? "");
   const [draft, setDraft] = useState(savedName);
 

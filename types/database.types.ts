@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      board_members: {
+        Row: {
+          board_id: string | null
+          created_at: string
+          id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          board_id?: string | null
+          created_at: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          board_id?: string | null
+          created_at?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_members_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       boards: {
         Row: {
           board_name: string | null
@@ -21,9 +58,10 @@ export type Database = {
           created_by: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           board_name?: string | null
-          created_at?: string
+          created_at: string
           created_by?: string | null
           id?: string
         }
@@ -33,29 +71,123 @@ export type Database = {
           created_by?: string | null
           id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "boards_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_assignee: {
+        Row: {
+          card_id: string | null
+          created_at: string
+          id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          card_id?: string | null
+          created_at: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          card_id?: string | null
+          created_at?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_assignee_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_assignee_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_check_lists: {
+        Row: {
+          card_id: string | null
+          created_at: string
+          id: string
+          is_completed: boolean | null
+          title: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          card_id?: string | null
+          created_at?: string
+          id?: string
+          is_completed?: boolean | null
+          title?: string | null
+        }
+        Update: {
+          card_id?: string | null
+          created_at?: string
+          id?: string
+          is_completed?: boolean | null
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_check_lists_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cards: {
         Row: {
+          archived_at: string | null
           card_name: string | null
           created_at: string
+          description: string | null
+          due_date: string | null
           id: string
+          is_archived: boolean | null
           list_id: string | null
           sort_number: number | null
+          start_date: string | null
         }
+        ComputedFields: never
         Insert: {
+          archived_at?: string | null
           card_name?: string | null
-          created_at?: string
+          created_at: string
+          description?: string | null
+          due_date?: string | null
           id?: string
+          is_archived?: boolean | null
           list_id?: string | null
           sort_number?: number | null
+          start_date?: string | null
         }
         Update: {
+          archived_at?: string | null
           card_name?: string | null
           created_at?: string
+          description?: string | null
+          due_date?: string | null
           id?: string
+          is_archived?: boolean | null
           list_id?: string | null
           sort_number?: number | null
+          start_date?: string | null
         }
         Relationships: []
       }
@@ -68,9 +200,10 @@ export type Database = {
           list_name: string | null
           sort_number: number | null
         }
+        ComputedFields: never
         Insert: {
           board_id?: string | null
-          created_at?: string
+          created_at: string
           created_by?: string | null
           id?: string
           list_name?: string | null
@@ -83,6 +216,37 @@ export type Database = {
           id?: string
           list_name?: string | null
           sort_number?: number | null
+        }
+        Relationships: []
+      }
+      user: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email_address: string | null
+          first_name: string | null
+          full_name: string | null
+          id: string
+          last_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at: string
+          email_address?: string | null
+          first_name?: string | null
+          full_name?: string | null
+          id?: string
+          last_name?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email_address?: string | null
+          first_name?: string | null
+          full_name?: string | null
+          id?: string
+          last_name?: string | null
         }
         Relationships: []
       }

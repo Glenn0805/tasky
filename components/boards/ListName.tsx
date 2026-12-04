@@ -1,12 +1,12 @@
 "use client";
-import { List } from "@/types/board.type";
+import { ListType } from "@/types/board.type";
 import React, { useEffect, useState } from "react";
 import { Input } from "@components/tailgrids/core/input";
 import { TextField } from "@/components/tailgrids/core/text-field";
 import { updateList } from "@/services/list.service";
 
 interface Props {
-  list: List;
+  list: ListType;
 }
 
 const ListName = ({ list }: Props) => {

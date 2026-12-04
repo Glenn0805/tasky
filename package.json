@@ -13,6 +13,8 @@
     "@base-ui/react": "^1.9.0",
     "@dnd-kit/helpers": "^0.5.3",
     "@dnd-kit/react": "^0.5.3",
+    "@floating-ui/react": "^0.27.20",
+    "@internationalized/date": "^3.12.4",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "@tailgrids/icons": "^2.0.1",
@@ -25,7 +27,8 @@
     "react-dom": "19.3.0",
     "react-icons": "^5.7.0",
     "supabase": "^3.2.0",
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.1",
+    "use-debounce": "^10.1.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

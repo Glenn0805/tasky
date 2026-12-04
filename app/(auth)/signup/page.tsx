@@ -1,30 +1,40 @@
 "use client";
-import { Button } from "@/components/tailgrids/core/button";
-import { FieldError, FieldSeparator } from "@/components/tailgrids/core/field";
-import { Input } from "@/components/tailgrids/core/input";
-import { Label } from "@/components/tailgrids/core/label";
-import { SocialButton } from "@/components/tailgrids/core/social-button";
-import { TextField } from "@/components/tailgrids/core/text-field";
+import { Button } from "@/components/tailgrids/button";
+import { FieldError, FieldSeparator } from "@/components/tailgrids/field";
+import { Input } from "@/components/tailgrids/input";
+import { Label } from "@/components/tailgrids/label";
+import { SocialButton } from "@/components/tailgrids/social-button";
+import { TextField } from "@/components/tailgrids/text-field";
 import { register } from "@/services/auth.service";
 import Link from "next/link";
 import React, { SubmitEvent, useState } from "react";
 import { FaGoogle } from "react-icons/fa";
-type FormErrors = Partial<Record<"name" | "email" | "password", string>>;
+type FormErrors = Partial<
+  Record<
+    "firstName" | "lastName" | "email" | "password" | "reEnterPassword",
+    string
+  >
+>;
 
 const SignUp = () => {
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [reEnterPassword, setReEnterPassword] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const validate = (): boolean => {
     const next: FormErrors = {};
-    if (!name.trim()) next.name = "Enter your name.";
+    if (!firstName.trim()) next.firstName = "Enter your first name.";
+    if (!lastName.trim()) next.lastName = "Enter your last name.";
     if (!/^\S+@\S+\.\S+$/.test(email))
       next.email = "Enter a valid email address.";
     if (password.length < 8) next.password = "Use at least 8 characters.";
+    if (reEnterPassword !== password && password.length >= 8)
+      next.reEnterPassword = "Password not same";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -48,7 +58,12 @@ const SignUp = () => {
     if (!validate()) return;
 
     void run(async () => {
-      await register(email, password);
+      await register({
+        password,
+        first_name: firstName,
+        last_name: lastName,
+        email_address: email,
+      });
     }, "Something went wrong. Try again.");
   };
 
@@ -66,7 +81,7 @@ const SignUp = () => {
       <div className="mt-8">
         <SocialButton
           onPress={handleGoogle}
-          disabled={loading}
+          isDisabled={loading}
           className="w-full"
         >
           <FaGoogle />
@@ -78,16 +93,29 @@ const SignUp = () => {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <TextField
-          value={name}
-          onChange={setName}
-          autoComplete="name"
+          value={firstName}
+          onChange={setFirstName}
+          autoComplete="firstName"
           disabled={loading}
-          invalid={!!errors.name}
+          invalid={!!errors.firstName}
           validationBehavior="aria"
         >
-          <Label>Full name</Label>
-          <Input placeholder="Juan Dela Cruz" />
-          <FieldError>{errors.name}</FieldError>
+          <Label>First name</Label>
+          <Input placeholder="Juan" />
+          <FieldError>{errors.firstName}</FieldError>
+        </TextField>
+
+        <TextField
+          value={lastName}
+          onChange={setLastName}
+          autoComplete="name"
+          disabled={loading}
+          invalid={!!errors.lastName}
+          validationBehavior="aria"
+        >
+          <Label>Last name</Label>
+          <Input placeholder="Dela Cruz" />
+          <FieldError>{errors.lastName}</FieldError>
         </TextField>
 
         <TextField
@@ -116,6 +144,20 @@ const SignUp = () => {
           <Label>Password</Label>
           <Input placeholder="••••••••" />
           <FieldError>{errors.password}</FieldError>
+        </TextField>
+
+        <TextField
+          type="password"
+          value={reEnterPassword}
+          onChange={setReEnterPassword}
+          autoComplete="reEnterPassword"
+          disabled={loading}
+          invalid={!!errors.reEnterPassword}
+          validationBehavior="aria"
+        >
+          <Label>Re-enter Password</Label>
+          <Input placeholder="••••••••" />
+          <FieldError>{errors.reEnterPassword}</FieldError>
         </TextField>
 
         {formError && (

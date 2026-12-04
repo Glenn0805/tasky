@@ -2,8 +2,8 @@
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ListType, ListWithCardsType } from "@/types/board.type";
-import { getCurrentUser } from "./board.service";
 import { revalidatePath } from "next/cache";
+import { getCurrentUser } from "./auth.service";
 
 export const createList = async (list: ListType) => {
   const supabase = await createSupabaseServerClient();
@@ -12,6 +12,8 @@ export const createList = async (list: ListType) => {
     .from("list")
     .select("sort_number")
     .eq("board_id", list.board_id!)
+    .order("sort_number", { ascending: false })
+    .limit(1)
     .single();
   const { data, error } = await supabase
     .from("list")
@@ -20,12 +22,14 @@ export const createList = async (list: ListType) => {
       sort_number: Number(lastRow?.sort_number || 0) + 1,
       created_by: currentUser?.id,
     })
-    .select("board_id")
+    .select("*")
     .single();
+
   if (error) {
     throw new Error(error.message);
   }
   revalidatePath(`/boards/${data.board_id}`);
+  return data;
 };
 
 export const getListsByBoardId = async (id: string) => {
@@ -58,6 +62,7 @@ export const getListsWithCardsByBoardId = async (id: string) => {
     .from("cards")
     .select("*")
     .in("list_id", listIds)
+    .or("is_archived.eq.false,is_archived.is.NULL")
     .order("sort_number");
 
   if (cardError) {
@@ -94,5 +99,5 @@ export const updateSortNumber = async (lists: ListType[]) => {
   if (error) {
     throw new Error(error.message);
   }
-  revalidatePath(`/boards/${lists[0].id}`);
+  // revalidatePath(`/boards/${lists[0].id}`);
 };

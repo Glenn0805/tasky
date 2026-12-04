@@ -144,6 +144,7 @@ export interface ButtonProps
   disabled?: boolean;
   pending?: boolean;
   readOnly?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 export function Button({
@@ -159,6 +160,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <AriaButton
+      ref={props.ref}
       className={cn(
         buttonStyles({
           variant,

@@ -16,21 +16,20 @@ import {
   DropdownMenuTrigger,
 } from "@components/tailgrids/core/dropdown";
 import { RiLogoutCircleLine } from "react-icons/ri";
-import { logout } from "@/services/auth.service";
+import { getUserDetails, logout } from "@/services/auth.service";
 import { redirect } from "next/navigation";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { UserType } from "@/types/board.type";
 
 const UserAvatar = () => {
-  const [user, setUser] = useState<any>(null);
-  const supabase = createSupabaseBrowserClient();
+  const [user, setUser] = useState<UserType | null>(null);
   useEffect(() => {
     const fetchUser = async () => {
-      const { data } = await supabase.auth.getUser();
-      console.log("user", data.user);
-      setUser(data.user);
+      const user = await getUserDetails();
+      console.log("user", user);
+      setUser(user);
     };
     fetchUser();
-  }, [supabase]);
+  }, []);
   const handleLogout = async () => {
     await logout();
     redirect("/login");
@@ -40,27 +39,51 @@ const UserAvatar = () => {
       <DropdownMenuTrigger>
         <Avatar size="sm" className="bg-red-300">
           <AvatarImage
-            src="path/to/image.jpg"
+            src={user?.avatar_url || ""}
             alt="Profile picture of Random Person"
           />
-          <AvatarFallback>JD</AvatarFallback>
+          <AvatarFallback>
+            {user?.email_address?.[0]}
+            {user?.email_address?.[1]}
+          </AvatarFallback>
           <AvatarBadge status="online" />
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuSection>
-          <DropdownMenuHeader>Account</DropdownMenuHeader>
-          <DropdownMenuItem onAction={() => console.log("Edit")}>
-            Edit
-          </DropdownMenuItem>
-          <DropdownMenuItem onAction={() => console.log("Duplicate")}>
-            Duplicate
+          <DropdownMenuHeader className="py-3">
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-bold">Account</span>
+              <div className="flex gap-2 justify-center items-center ">
+                <Avatar size="sm" className="bg-red-300">
+                  <AvatarImage
+                    src={user?.avatar_url || ""}
+                    alt="Profile picture of Random Person"
+                  />
+                  <AvatarFallback>
+                    {user?.email_address?.[0]}
+                    {user?.email_address?.[1]}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                  <span>{user?.full_name}</span>
+                  <span className="text-xs">{user?.email_address}</span>
+                </div>
+              </div>
+            </div>
+          </DropdownMenuHeader>
+
+          <DropdownMenuItem
+            className={" p-3"}
+            onAction={() => redirect("/account")}
+          >
+            Account
           </DropdownMenuItem>
         </DropdownMenuSection>
         <DropdownMenuSeparator />
         <DropdownMenuSection>
           <DropdownMenuItem
-            className={"text-red-700 hover:text-red-800"}
+            className={"text-red-700 hover:text-red-800 p-3"}
             onAction={handleLogout}
           >
             <RiLogoutCircleLine />

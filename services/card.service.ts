@@ -1,0 +1,145 @@
+"use server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { CardAssigneeWithUserType, CardType } from "@/types/board.type";
+import { revalidatePath } from "next/cache";
+
+export const getAllCardsByListId = async (listId: string) => {
+  if (!listId) {
+    throw new Error("Failed to get Cards: ListId is required");
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, count, error } = await supabase
+    .from("cards")
+    .select("*")
+    .eq("list_id", listId)
+    .or("is_archived.eq.false,is_archived.eq.NULL")
+    .order("sort_number");
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return { data, count, error };
+};
+
+export const createCard = async (card: CardType, boardId: string) => {
+  const supabase = await createSupabaseServerClient();
+  const { data: lastRow } = await supabase
+    .from("cards")
+    .select("sort_number")
+    .eq("list_id", card.list_id!)
+    .order("sort_number", { ascending: false })
+    .limit(1)
+    .single();
+  const { error } = await supabase.from("cards").insert({
+    ...card,
+    sort_number: Number(lastRow?.sort_number || 0) + 1,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  revalidatePath(`/boards/${boardId}`);
+};
+
+export const updateCard = async (card: CardType, boardId: string) => {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("cards")
+    .update({
+      ...card,
+    })
+    .eq("id", card.id!);
+
+  revalidatePath(`/boards/${boardId}`);
+  if (error) {
+    throw new Error(error.message);
+  }
+};
+
+export const updateCardSortNumber = async (
+  cards: CardType[],
+  boardId: string,
+) => {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("cards")
+    .upsert(cards, { onConflict: "id" });
+  if (error) {
+    throw new Error(error.message);
+  }
+  // revalidatePath(`/boards/${boardId}`);
+};
+
+export const archiveCard = async (card: CardType, boardId: string) => {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("cards")
+    .update({
+      ...card,
+      archived_at: new Date().toISOString(),
+      is_archived: true,
+    })
+    .eq("id", card.id!);
+
+  revalidatePath(`/boards/${boardId}`);
+  if (error) {
+    throw new Error(error.message);
+  }
+};
+
+export const assignMemberToCard = async ({
+  cardId,
+  userId,
+}: {
+  cardId: string;
+  userId: string;
+}) => {
+  const supabase = await createSupabaseServerClient();
+  const { error, data } = await supabase
+    .from("card_assignee")
+    .insert({
+      card_id: cardId,
+      user_id: userId,
+    })
+    .select("*")
+    .single();
+
+  if (error) {
+    throw new Error(`failed to assign member to card: ${error.message}`);
+  }
+
+  return data;
+};
+
+export const getCardAssigneesByCardId = async (cardId: string) => {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("card_assignee")
+    .select("*,user(*)")
+    .eq("card_id", cardId);
+
+  if (error) {
+    throw new Error(`failed to get card assignees: ${error.message}`);
+  }
+
+  return data as CardAssigneeWithUserType[];
+};
+
+export const removeMemberToCard = async ({
+  cardId,
+  userId,
+}: {
+  cardId: string;
+  userId: string;
+}) => {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("card_assignee")
+    .delete()
+    .eq("user_id", userId)
+    .eq("card_id", cardId);
+
+  if (error) {
+    throw new Error(`failed to remove member to card: ${error.message}`);
+  }
+};

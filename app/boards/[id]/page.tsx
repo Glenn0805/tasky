@@ -1,11 +1,11 @@
-import BoardName from "@/components/boards/BoardName";
-import CreateListButton from "@/components/boards/CreateListButton";
-import DeleteBoardButton from "@/components/boards/DeleteBoardButton";
-import ListCard from "@/components/boards/ListCard";
-import { Breadcrumbs } from "@/components/tailgrids/core/breadcrumbs";
-import { getBoardById } from "@/services/board.service";
-import { getListsByBoardId } from "@/services/list.service";
-import React, { Suspense } from "react";
+import Lists from "@/components/boards/Lists";
+import {
+  getBoardById,
+  getBoardMembersByBoardId,
+} from "@/services/board.service";
+import { getListsWithCardsByBoardId } from "@/services/list.service";
+import { BoardMemberWithUserDataType } from "@/types/board.type";
+import { Suspense } from "react";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -13,39 +13,22 @@ interface Props {
 
 async function BoardContent({ params }: Props) {
   const { id } = await params;
-  const { data } = await getBoardById(id);
-  const { data: lists } = await getListsByBoardId(id);
-
-  if (!data) {
+  const { data: board } = await getBoardById(id);
+  const { cards, lists } = await getListsWithCardsByBoardId(id);
+  const { members = [] } = await getBoardMembersByBoardId(id);
+  if (!board) {
     return <span>Board not found</span>;
   }
   return (
-    <div className="flex flex-col h-dvh ">
-      <div className="flex justify-between bg-white p-3 items-center shrink-0">
-        <div>
-          <Breadcrumbs
-            dividerType="chevron"
-            items={[
-              { href: "/boards", label: "Boards" },
-              {
-                href: `boards/${id}`,
-                label: data.board_name!,
-              },
-            ]}
-          />
-          <BoardName board={data} />
-        </div>
-
-        <DeleteBoardButton id={id} />
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-row items-start gap-8 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overflow-y-hidden p-10 w-full">
-        {lists?.map((list) => (
-          <ListCard key={list.id} list={list} />
-        ))}
-        <CreateListButton boardId={id} />
-      </div>
-    </div>
+    <Lists
+      board={board}
+      lists={lists}
+      cardItems={cards}
+      members={[
+        { user_id: board.user?.id, user: board.user! },
+        ...(members as BoardMemberWithUserDataType[]),
+      ]}
+    />
   );
 }
 

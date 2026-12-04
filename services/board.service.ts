@@ -1,14 +1,13 @@
 "use server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { Board } from "@/types/board.type";
+import {
+  BoardMembersType,
+  BoardType,
+  BoardWithOwnerType,
+} from "@/types/board.type";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-
-export async function getCurrentUser() {
-  const supabase = await createSupabaseServerClient();
-  const { data: userData } = await supabase.auth.getUser();
-  return userData.user;
-}
+import { getCurrentUser } from "./auth.service";
 
 export const getBoardsByCurrentUser = async () => {
   const currentUser = await getCurrentUser();
@@ -28,11 +27,11 @@ export const getBoardById = async (id: string) => {
   const supabase = await createSupabaseServerClient();
   const { data, count, error } = await supabase
     .from("boards")
-    .select("*")
+    .select("*,user(*)")
     .eq("id", id)
     .single();
 
-  return { data, count, error };
+  return { data: data as BoardWithOwnerType, count, error };
 };
 
 export const createBoard = async (formData: FormData) => {
@@ -72,7 +71,7 @@ export const deleteBoardById = async (id: string) => {
   redirect("/boards");
 };
 
-export const updateBoard = async (board: Board) => {
+export const updateBoard = async (board: BoardType) => {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase
     .from("boards")
@@ -86,4 +85,42 @@ export const updateBoard = async (board: Board) => {
   }
 
   revalidatePath(`/boards/${board.id}`);
+};
+
+export const inviteMember = async (users: BoardMembersType[]) => {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("board_members")
+    .upsert(users, { onConflict: "id" });
+  if (error) {
+    throw new Error(error.message);
+  }
+};
+
+export const getInvitedBoardsByUserId = async () => {
+  const supabase = await createSupabaseServerClient();
+  const currentUser = await getCurrentUser();
+  if (!currentUser?.id) {
+    throw new Error("User not authenticated");
+  }
+  const { data, count, error } = await supabase
+    .from("board_members")
+    .select("*,boards(*)")
+    .eq("user_id", currentUser.id);
+
+  return { data, count, error };
+};
+
+export const getBoardMembersByBoardId = async (boardId: string) => {
+  const supabase = await createSupabaseServerClient();
+  const currentUser = await getCurrentUser();
+  if (!currentUser?.id) {
+    throw new Error("User not authenticated");
+  }
+  const { data, count, error } = await supabase
+    .from("board_members")
+    .select("*,user(*)")
+    .eq("board_id", boardId);
+
+  return { members: data, count, error };
 };

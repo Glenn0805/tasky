@@ -5,6 +5,7 @@ import { IoAddOutline, IoCloseOutline } from "react-icons/io5";
 import { TextField } from "../tailgrids/core/text-field";
 import { Input } from "../tailgrids/core/input";
 import { createList } from "@/services/list.service";
+import { useBoardStore } from "@/store/board.store";
 
 interface Props {
   boardId: string;
@@ -14,15 +15,17 @@ const CreateListButton = (props: Props) => {
   const [isCreating, setIsCreating] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const addNewList = useBoardStore.use.addNewList();
 
   const onCreate = async (formData: FormData) => {
     const listName = String(formData.get("list_name"));
     if (!listName) return;
     setIsLoading(true);
-    await createList({
+    const newList = await createList({
       board_id: boardId,
       list_name: listName,
     });
+    addNewList(newList);
     setIsLoading(false);
     setIsCreating(false);
   };
@@ -77,7 +80,7 @@ const CreateListButton = (props: Props) => {
                   }}
                 />
               </TextField>
-              <div className="flex flex-row">
+              <div className="flex flex-row gap-2">
                 <Button type="submit" pending={isLoading} size={"xs"}>
                   Add
                 </Button>

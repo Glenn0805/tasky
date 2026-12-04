@@ -1,12 +1,12 @@
 "use client";
-import { List } from "@/types/board.type";
+import { ListType } from "@/types/board.type";
 import React, { useEffect, useState } from "react";
 import { Input } from "@components/tailgrids/core/input";
 import { TextField } from "@/components/tailgrids/core/text-field";
 import { updateList } from "@/services/list.service";
 
 interface Props {
-  list: List;
+  list: ListType;
 }
 
 const ListName = ({ list }: Props) => {
@@ -68,7 +68,7 @@ const ListName = ({ list }: Props) => {
             setDraft(savedName);
             setIsEdit(true);
           }}
-          className="text-md font-bold cursor-pointer p-1 rounded hover:bg-gray-200"
+          className="text-md font-bold cursor-pointer p-1 rounded hover:bg-gray-200 hover:text-black"
         >
           {savedName}
         </span>

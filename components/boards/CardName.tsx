@@ -40,8 +40,7 @@ const CardName = ({ card, boardId, className }: Props) => {
   };
 
   return (
-    <div
-      className="flex flex-row gap-2 items-center w-full "
+    <span
       onClick={(e) => {
         e.stopPropagation();
       }}
@@ -82,7 +81,7 @@ const CardName = ({ card, boardId, className }: Props) => {
           {savedName}
         </span>
       )}
-    </div>
+    </span>
   );
 };
 

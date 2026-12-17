@@ -24,7 +24,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           board_id?: string | null
-          created_at: string
+          created_at?: string
           id?: string
           user_id?: string | null
         }
@@ -61,7 +61,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           board_name?: string | null
-          created_at: string
+          created_at?: string
           created_by?: string | null
           id?: string
         }
@@ -91,7 +91,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           card_id?: string | null
-          created_at: string
+          created_at?: string
           id?: string
           user_id?: string | null
         }
@@ -118,8 +118,31 @@ export type Database = {
           },
         ]
       }
+      card_check_list_group: {
+        Row: {
+          card_id: string | null
+          check_list_name: string | null
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_id?: string | null
+          check_list_name?: string | null
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          card_id?: string | null
+          check_list_name?: string | null
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       card_check_lists: {
         Row: {
+          card_check_list_group_id: string | null
           card_id: string | null
           created_at: string
           id: string
@@ -128,6 +151,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          card_check_list_group_id?: string | null
           card_id?: string | null
           created_at?: string
           id?: string
@@ -135,6 +159,7 @@ export type Database = {
           title?: string | null
         }
         Update: {
+          card_check_list_group_id?: string | null
           card_id?: string | null
           created_at?: string
           id?: string
@@ -142,6 +167,13 @@ export type Database = {
           title?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "card_check_lists_card_check_list_group_id_fkey"
+            columns: ["card_check_list_group_id"]
+            isOneToOne: false
+            referencedRelation: "card_check_list_group"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "card_check_lists_card_id_fkey"
             columns: ["card_id"]
@@ -168,7 +200,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           card_name?: string | null
-          created_at: string
+          created_at?: string
           description?: string | null
           due_date?: string | null
           id?: string
@@ -193,6 +225,7 @@ export type Database = {
       }
       list: {
         Row: {
+          archived_at: string | null
           board_id: string | null
           created_at: string
           created_by: string | null
@@ -202,14 +235,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
           board_id?: string | null
-          created_at: string
+          created_at?: string
           created_by?: string | null
           id?: string
           list_name?: string | null
           sort_number?: number | null
         }
         Update: {
+          archived_at?: string | null
           board_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -232,7 +267,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
-          created_at: string
+          created_at?: string
           email_address?: string | null
           first_name?: string | null
           full_name?: string | null

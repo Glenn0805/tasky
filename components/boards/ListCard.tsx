@@ -9,6 +9,7 @@ import CreateCardButton from "./CreateCardButton";
 import Card from "./Card";
 import ListCardSortableWrapper from "../dnd/ListCardSortableWrapper";
 import ListCardDroppableWrapper from "../dnd/ListCardDroppableWrapper";
+import ListCardOption from "./ListCardOption";
 interface Props {
   list: ListType;
   index: number;
@@ -20,10 +21,11 @@ const ListCard = (props: Props) => {
     <ListCardSortableWrapper
       index={index}
       sortableId={`board-${list.id!}`}
-      className="bg-gray-50 min-w-72 rounded-xl shadow "
+      className="bg-gray-50 w-72 rounded-xl shadow "
     >
-      <div className="px-3 pt-3 rounded-t-xl">
+      <div className="px-3 pt-3 rounded-t-xl flex justify-between">
         <ListName list={list} />
+        <ListCardOption list={list} />
       </div>
       <div className="p-3  flex flex-col gap-3">
         <ListCardDroppableWrapper

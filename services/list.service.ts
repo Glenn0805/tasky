@@ -51,6 +51,7 @@ export const getListsWithCardsByBoardId = async (id: string) => {
     .from("list")
     .select("*")
     .eq("board_id", id)
+    .is("archived_at", null)
     .order("sort_number");
   if (error) {
     throw new Error(error.message);
@@ -100,4 +101,20 @@ export const updateSortNumber = async (lists: ListType[]) => {
     throw new Error(error.message);
   }
   // revalidatePath(`/boards/${lists[0].id}`);
+};
+
+export const archiveList = async (list: ListType, boardId: string) => {
+  console.log(boardId);
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("list")
+    .update({
+      archived_at: new Date().toISOString(),
+    })
+    .eq("id", list.id!);
+
+  revalidatePath(`/boards/${boardId}`);
+  if (error) {
+    throw new Error(error.message);
+  }
 };

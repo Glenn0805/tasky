@@ -1,10 +1,10 @@
 "use client";
-import { Button } from "@/components/tailgrids/button";
-import { FieldError, FieldSeparator } from "@/components/tailgrids/field";
-import { Input } from "@/components/tailgrids/input";
-import { Label } from "@/components/tailgrids/label";
-import { SocialButton } from "@/components/tailgrids/social-button";
-import { TextField } from "@/components/tailgrids/text-field";
+import { Button } from "@/components/tailgrids/core/button";
+import { FieldError, FieldSeparator } from "@/components/tailgrids/core/field";
+import { Input } from "@/components/tailgrids/core/input";
+import { Label } from "@/components/tailgrids/core/label";
+import { SocialButton } from "@/components/tailgrids/core/social-button";
+import { TextField } from "@/components/tailgrids/core/text-field";
 import { register } from "@/services/auth.service";
 import Link from "next/link";
 import React, { SubmitEvent, useState } from "react";
@@ -81,7 +81,7 @@ const SignUp = () => {
       <div className="mt-8">
         <SocialButton
           onPress={handleGoogle}
-          isDisabled={loading}
+          disabled={loading}
           className="w-full"
         >
           <FaGoogle />
